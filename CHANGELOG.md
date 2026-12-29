@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Starts by itself more often when you ask which skill to use or whether a skill is safe: 22 of 24 test questions, with no false starts in 12. The old description managed 10 of 16.
+- Added `evals/trigger.py` to measure this.
+
 ## 0.2.0
 
 - Reads the finalists' `SKILL.md` before choosing, because a description can promise more than the skill does.

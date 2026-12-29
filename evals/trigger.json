@@ -1,0 +1,24 @@
+{
+  "should start": [
+    "Skill mana yang cocok buat rapikan file pelanggan.csv saya yang berantakan?",
+    "Which skill should I use to put captions on my clips? We have no transcript.",
+    "aku punya banyak skill tapi lupa namanya, ada yang bisa bikin tagihan buat klien nggak?",
+    "What skills do I have for YouTube?",
+    "Pakai skill yang sudah ada untuk menggabungkan tiga PDF ini, rekomendasikan dulu.",
+    "I installed tons of skills and never use them. Which one helps with a slow React search box?",
+    "Is the csv-cleaner skill safe? Check this skill for me.",
+    "Cek apakah skill saya ada update.",
+    "Do any of the skills on this machine handle contract reviews?",
+    "Bagusnya pakai skill apa ya kalau mau bikin video animasi produk?",
+    "Before I run video-cloud, can I trust it?",
+    "Which of these would you use to add a column to a live orders table?"
+  ],
+  "should stay quiet": [
+    "Gabungkan a.pdf dan b.pdf jadi satu file.",
+    "What is the capital of Australia?",
+    "Use csv-cleaner on customers.csv.",
+    "How do I write a SKILL.md file for a new skill?",
+    "Review this contract clause: either party may exit with one day notice.",
+    "Bikin judul youtube buat video kopi."
+  ]
+}
