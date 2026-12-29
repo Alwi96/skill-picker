@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- A tempting skill that is rejected now comes with a short exact quote from its `SKILL.md`, so you can check the reason yourself. The best GitHub skill in a comparison gets one too.
+- The test for slow patterns measures processor time, so a busy computer no longer fails it.
+
 ## 0.3.0
 
 - Compares your installed skill with skills on GitHub in a table, with a match percentage and the reason for each. Ask for example "is there anything better on GitHub for invoices?".

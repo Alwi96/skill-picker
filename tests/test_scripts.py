@@ -53,9 +53,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert risks(good) == set()
     # Long minified lines once made a pattern take minutes.
     (good / "min.js").write_text("curl " * 100_000, "utf-8")
-    start = time.time()
+    start = time.process_time()  # processor time, so a busy computer does not fail this
     inspect(good)
-    assert time.time() - start < 10
+    assert time.process_time() - start < 10
     try:
         inspect(tmp)
         raise AssertionError("a folder without SKILL.md must fail")

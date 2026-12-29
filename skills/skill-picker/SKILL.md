@@ -61,9 +61,11 @@ Among those that hold up, prefer, in this order:
   ```
   Best: <skill> - <why, one sentence based on what its body does>
   Or: <skill> - <when to prefer it>   (0 to 2 of these lines)
-  Not: <skill> - <why it looks right but is not>   (only for a tempting wrong choice)
+  Not: <skill> - <why it looks right but is not> ("<quote>", SKILL.md)   (only for a tempting wrong choice)
   Type: /<skill> <their task>
   ```
+
+  The quote lets the user check a rejection that goes against the skill's own description: 3 to 12 words copied exactly from the body of its `SKILL.md`, in the original language. Leave it out if you did not read the file or no sentence shows the point. Never write one from memory, never quote a secret, and do not add quotes to the other lines.
 
 - **The user wants the task done:** show this card, then invoke the skill with the task:
 
@@ -132,6 +134,8 @@ Run this when the user asks whether something better exists, or wants an install
    | [<owner/repo@skill>](<url>) | 71% | ... |
    Verdict: keep <skill>, switch to <skill>, or add <skill> for <the part the other lacks>
    ```
+
+   In the "Why" of the best GitHub skill, include one quote of 3 to 12 words copied exactly from its `SKILL.md`, because the user may install it. The other rows need none.
 
    The match is the sum of the four parts, so check the addition. Advise switching only when a GitHub skill leads by 10 points or more, because a smaller gap is within the error of an estimate. Say in one short sentence that the percentages are an estimate from reading, not a test, and cover only the skills this search found.
 5. Install nothing yet. After the user chooses, check that skill as in "Check a skill" and ask before installing.
