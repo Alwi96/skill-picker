@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Compares your installed skill with skills on GitHub in a table, with a match percentage and the reason for each. Ask for example "is there anything better on GitHub for invoices?".
+- New `github_skills.py` finds the candidates and reads them without installing them. It needs no account or key.
+- Stronger privacy. The search refuses anything that looks private before it is sent, can only reach three addresses, and hides secrets in all output. Text that tries to steer the assistant is not shown.
+- The risk check knows more kinds of keys and secret files, no longer runs `git`, and does not follow a `SKILL.md` that links outside its folder.
+- README says how often the skill starts by itself, including the weak result on Haiku.
+
 ## 0.2.1
 
 - Starts by itself more often when you ask which skill to use or whether a skill is safe: 22 of 24 test questions, with no false starts in 12. The old description managed 10 of 16.

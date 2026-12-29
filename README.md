@@ -22,6 +22,7 @@ Start a new Claude Code session, then type `/skill-picker` and your task. [Bahas
 | `/skill-picker clean this CSV, just recommend` | One pick, at most two alternatives, and a line to copy |
 | `/skill-picker check the hyperframes skill` | Where it comes from, its license, scripts, hooks and risks |
 | `/skill-picker check for updates` | Installed skills compared with GitHub. Nothing is installed |
+| `/skill-picker is there anything better on GitHub for invoices?` | Your skill and GitHub's compared in a table, with a match percentage and the reason for each |
 | `/skill-picker audit this project` | Which of your technologies have a skill and which do not |
 
 It answers in your language.
@@ -34,6 +35,10 @@ It answers in your language.
 4. Runs the best one, or a short chain if one is not enough.
 
 If nothing fits, it says so and does the task without a skill.
+
+## How the comparison scores
+
+Each skill gets points for the task you named: does the job (50), ready to use without a key or payment (20), safe (15), kept up to date (15). Claude gives the points after reading the skill, so the percentage is an estimate, not a test, and it can differ by a few points between runs. It covers only the skills the search found, so other search words can bring up another winner. That is why it suggests switching only for a lead of 10 points or more. Stars never raise the score for doing the job.
 
 ## Results
 
@@ -62,7 +67,11 @@ To install as a plugin instead, run `/plugin install skill-picker --marketplace 
 
 ## Safety and privacy
 
-- The scripts work offline and change nothing. If they find a secret in a skill, they print the file and line, never the secret.
+- **Your data stays on your computer.** The scripts change nothing, and nothing goes to the author of this skill.
+- Only the comparison with GitHub goes online. It sends a few general search words to skills.sh and reads public files from GitHub, without an account or key. The script itself refuses anything that looks like a key, email, phone number, link, path or your user name, and it can reach no other address.
+- A business or person's name written in plain letters looks like any other word, so the script cannot recognize it. Claude is told to leave names out.
+- Secrets found in a skill are hidden from the output. You get the file and line, never the secret.
+- Text from a stranger's skill is marked as data. If it tries to steer the assistant, it is not shown at all.
 - Nothing is installed, updated or removed without your yes.
 - The risk check is a quick look for 15 known patterns. A clean result is not proof that a skill is safe, and a match is not proof that it is dangerous. For a deep scan use [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector).
 - Checking for updates uses `npx skills`, a third-party tool that sends telemetry. Turn that off with `DISABLE_TELEMETRY=1`.
@@ -72,7 +81,7 @@ The rules in a skill are instructions, not a lock. To block sensitive files in C
 ```json
 {
   "permissions": {
-    "deny": ["Read(//**/.env)", "Read(~/.ssh/**)", "Read(~/.aws/**)"]
+    "deny": ["Read(//**/.env)", "Read(//**/.env.local)", "Read(//**/*.pem)", "Read(~/.ssh/**)", "Read(~/.aws/**)", "Read(~/.config/gh/**)"]
   }
 }
 ```
@@ -81,6 +90,8 @@ This stops Claude's file tools and common commands such as `cat`. A script that 
 
 ## Limits
 
+- It does not always start by itself. Without the command it started for 21 of 24 test questions on Sonnet and Opus, but only 6 of 12 on Haiku. Type `/skill-picker` to be sure.
+- GitHub allows about 60 requests an hour without an account, which is about 6 comparisons. After that it still reads most skills, but without stars, license and date.
 - Repositories over 8 MB are scanned in part, and the report says so.
 - Skills copied by hand have no recorded source, so their updates cannot be checked.
 

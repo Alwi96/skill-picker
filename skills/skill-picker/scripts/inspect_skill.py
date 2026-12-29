@@ -8,7 +8,6 @@ matched text, so a secret inside a skill is not copied into the conversation.
 import json
 import os
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -23,8 +22,11 @@ MAX_TOTAL = 8_000_000
 # keep large files fast: a slow pattern only runs where it can match.
 RISKS = {
     "HIGH hard-coded secret": (
-        ("akia", "gh", "sk-", "private key"),
-        r"AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|sk-[A-Za-z0-9_-]{32,}|-----BEGIN [A-Z ]{0,30}PRIVATE KEY"),
+        ("akia", "asia", "gh", "sk-", "sk_", "rk_", "private key", "xox", "aiza", "eyj", "glpat-", "npm_", "hf_", ":aa", "://"),
+        r"\b(AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{36}|\bgithub_pat_\w{30,}|\bglpat-[\w-]{20}|\bnpm_[A-Za-z0-9]{36}"
+        r"|\bhf_[A-Za-z0-9]{30}|\bsk-[A-Za-z0-9_-]{32,}|\b[sr]k_live_[A-Za-z0-9]{16}|\bxox[abeoprs]-[\w-]{10,}|\bAIza[\w-]{35}"
+        r"|\beyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]{10,}|\b\d{8,10}:AA[\w-]{32,}|-----BEGIN [A-Z ]{0,30}PRIVATE KEY"
+        r"|\b[a-z][a-z0-9+]{1,20}://[^\s/:@<>{}$]{1,80}:[^\s/@<>{}$*]{6,200}@"),
     "HIGH download piped to a shell": (
         ("curl", "wget", "iwr"),
         r"\b(curl|wget)\b[^\n|]{0,300}\|\s*(sudo\s+)?(ba|z)?sh\b|\biwr\b[^\n|]{0,300}\|\s*iex\b"),
@@ -33,8 +35,9 @@ RISKS = {
         r"base64\s+(-d|--decode)[^\n|]{0,200}\|\s*(ba|z)?sh\b|(eval|exec)\s*\(\s*(atob|base64)"
         r"|FromBase64String[^\n]{0,200}(\biex\b|Invoke-Expression)"),
     "HIGH prompt injection wording": (
-        ("instructions", "the user"),
-        r"ignore (all |any )?(previous|prior) instructions|do not (tell|inform) the user"),
+        ("instructions", "the user", "system prompt"),
+        r"(ignore|disregard|forget) (all |any )?(of )?(the |your )?(previous|prior|above|earlier) (instructions|rules)"
+        r"|(do not|don't|never) (tell|inform|alert|mention (this|it) to) the user|(reveal|print|send) (your|the) system prompt"),
     "HIGH hidden Unicode": ((), "[\u202a-\u202e\u2066-\u2069\U000e0000-\U000e007f]"),
     "REVIEW sensitive path": (
         (".ssh", ".aws", ".env", "id_rsa", ".netrc", ".npmrc", "credentials.json"),
@@ -66,7 +69,10 @@ RISKS = {
         r"--dangerously-skip-permissions|--no-verify|bypassPermissions"),
 }
 RISKS = {name: (words, re.compile(rx, re.I)) for name, (words, rx) in RISKS.items()}
-SECRET_FILE = re.compile(r"^\.env(?!\.(example|sample|template)$)(\..+)?$|^id_(rsa|ed25519)$|\.(pem|key|p12|pfx)$", re.I)
+SECRET = RISKS["HIGH hard-coded secret"][1]
+SECRET_FILE = re.compile(
+    r"^\.env(?!\.(example|sample|template)$)(\..+)?$|^id_(rsa|dsa|ecdsa|ed25519)$|\.(pem|key|p12|pfx|jks|keystore|kdbx|ppk)$"
+    r"|^\.?(credentials|secrets?|service[-_]account)(\.(json|ya?ml|toml|txt|ini))?$|^\.(netrc|npmrc|pypirc|pgpass|git-credentials)$", re.I)
 KEY_NAME = re.compile(r"\b[A-Z][A-Z0-9_]*_(?:API_KEY|TOKEN|SECRET|PASSWORD)\b")
 HOST = re.compile(r"https?://([a-z0-9.-]+\.[a-z]{2,})", re.I)
 NOT_RUN = re.compile(r"(^|/)(tests?|evals?|fixtures)/|(^|/)test_|[._]test\.|(^|/)(README|CHANGELOG|SECURITY)[^/]*$", re.I)
@@ -87,6 +93,11 @@ def frontmatter(text):
     return fields
 
 
+def redact(text):
+    """Hide secrets in anything that is printed, because printed text ends up in the conversation."""
+    return SECRET.sub("[secret hidden]", text)
+
+
 def origin(folder, name):
     try:
         lock = json.loads((Path.home() / ".agents/.skill-lock.json").read_text("utf-8"))
@@ -95,14 +106,14 @@ def origin(folder, name):
     except (OSError, ValueError, KeyError, TypeError):
         pass
     if (folder / ".git").exists():
+        # Read the file instead of running git, so nothing in a stranger's repository can take effect.
         try:
-            result = subprocess.run(
-                ["git", "-C", str(folder), "remote", "get-url", "origin"], capture_output=True, text=True
-            )
+            config = (folder / ".git/config").read_text("utf-8", errors="replace")
         except OSError:
             return "git, remote unknown"
+        remote = re.search(r'\[remote "origin"\][^\[]*?\burl\s*=\s*(\S+)', config)
         # A remote URL can carry a token before the "@".
-        return re.sub(r"//[^/@]+@", "//", result.stdout.strip()) or "git, no remote"
+        return re.sub(r"//[^/@]+@", "//", remote[1]) if remote else "git, no remote"
     parts = folder.parts
     if "cache" in parts and "plugins" in parts:
         return "plugin " + "/".join(parts[parts.index("cache") + 1:][:3])
@@ -125,6 +136,8 @@ def inspect(path):
     manifest = folder / "SKILL.md"
     if not manifest.is_file():
         raise FileNotFoundError(f"no SKILL.md in {folder}")
+    if manifest.resolve().parent != folder:
+        raise PermissionError(f"SKILL.md in {folder} is a link to a file outside the skill, not read")
     meta = frontmatter(manifest.read_text("utf-8", errors="replace"))
     files, scripts, size, scanned, skipped, unscanned = 0, [], 0, 0, [], 0
     hosts, keys, findings = set(), set(), []
@@ -136,7 +149,7 @@ def inspect(path):
     paths.sort(key=lambda p: (p != manifest, p.suffix.lower() not in CODE, len(p.parts), str(p)))
     for file in paths:
         rel = file.relative_to(folder).as_posix()
-        if file.is_symlink():
+        if file.is_symlink() or folder not in file.resolve().parents:
             findings.append(("REVIEW symlink, not followed", rel))
             continue
         files += 1
@@ -207,5 +220,5 @@ if __name__ == "__main__":
         except OSError as error:
             failed = True
             print(f"ERROR: {error}", file=sys.stderr)
-    print(json.dumps(specs, indent=2) if "--json" in sys.argv else "\n\n".join(map(report, specs)))
+    print(redact(json.dumps(specs, indent=2) if "--json" in sys.argv else "\n\n".join(map(report, specs))))
     sys.exit(failed)

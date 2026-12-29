@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-from inspect_skill import CODE, frontmatter
+from inspect_skill import CODE, frontmatter, redact
 
 LIMIT = 25
 
@@ -45,6 +45,9 @@ def inventory(home, project):
         if real in seen:
             continue
         seen.add(real)
+        # A SKILL.md that links elsewhere could make this print a private file.
+        if (folder / "SKILL.md").resolve().parent != real:
+            continue
         meta = frontmatter((folder / "SKILL.md").read_text("utf-8", errors="replace"))
         tags = []
         if any(f.suffix.lower() in CODE for f in [*folder.glob("*"), *folder.glob("scripts/*")]):
@@ -53,7 +56,7 @@ def inventory(home, project):
             tags.append("HOOKS")
         if meta.get("disable-model-invocation", "").lower() == "true":
             tags.append("only the user can start it")
-        skills.append({"name": meta.get("name") or folder.name, "description": meta.get("description", ""),
+        skills.append({"name": meta.get("name") or folder.name, "description": redact(meta.get("description", "")),
                        "where": where, "path": str(folder), "tags": tags})
     names = [s["name"] for s in skills]
     for skill in skills:
