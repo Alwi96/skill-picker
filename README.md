@@ -1,69 +1,87 @@
 # skill-picker
 
-> **English:** A free Claude Code skill that picks the best skill you already have for a task, shows its spec and a short plan, then runs it. It can also inspect a skill for risks and check GitHub for updates. Install it, then type `/skill-picker <your task>`. It replies in your language.
+[![test](https://github.com/Alwi96/skill-picker/actions/workflows/test.yml/badge.svg)](https://github.com/Alwi96/skill-picker/actions/workflows/test.yml) [![skills.sh](https://skills.sh/b/Alwi96/skill-picker)](https://skills.sh/Alwi96/skill-picker) [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Punya banyak skill tetapi lupa mana yang harus dipakai? Tulis tugasnya, `skill-picker` yang memilih.
+**You have too many skills to remember. Say what you want done, and this Claude Code skill finds the right one, reads it to make sure it does the job, and runs it.**
 
-## Cara pakai
-
-| Anda ketik | Hasilnya |
-|---|---|
-| `/skill-picker buatkan judul video kopi` | Memilih skill, menampilkan spesifikasi dan rencana, lalu mengerjakan |
-| `/skill-picker rapikan CSV ini, rekomendasikan saja` | Hanya memberi rekomendasi |
-| `/skill-picker cek skill hyperframes` | Memeriksa asal, lisensi, skrip, dan risikonya |
-| `/skill-picker cek update` | Membandingkan skill terpasang dengan versi di GitHub |
-
-## Pasang
+**Right skill in 40 of 40 picks, against 26 of 40 without it**, in a test with 173 skills installed, some with misleading descriptions. [How it was measured](#results)
 
 ```bash
 npx skills add Alwi96/skill-picker -g -a claude-code
 ```
 
-Atau salin folder ini ke `~/.claude/skills/skill-picker/`. Setelah itu buka sesi Claude Code baru.
+Start a new Claude Code session, then type `/skill-picker` and your task. [Bahasa Indonesia](README.id.md)
 
-## Kebutuhan
+![The same task without and with skill-picker. Without it, Claude picks invoice-id because of its description. With it, Claude reads the skill, sees that it cannot create invoices, and picks invoice-maker.](assets/example.svg)
 
-- Claude Code
-- Python 3.8 atau lebih baru, hanya untuk memeriksa skill
-- Node.js, hanya untuk mengecek pembaruan
+## What you can ask
 
-Skill ini gratis, berlisensi MIT, dan tidak butuh API key. Pemakaian Claude tetap mengikuti paket Anda, dan skill lain yang dipilih bisa punya biaya sendiri.
+| You type | You get |
+|---|---|
+| `/skill-picker write 3 titles for my coffee video` | The best skill, its spec and a short plan, then the finished work |
+| `/skill-picker clean this CSV, just recommend` | One pick, at most two alternatives, and a line to copy |
+| `/skill-picker check the hyperframes skill` | Where it comes from, its license, scripts, hooks and risks |
+| `/skill-picker check for updates` | Installed skills compared with GitHub. Nothing is installed |
+| `/skill-picker audit this project` | Which of your technologies have a skill and which do not |
 
-## Keamanan dan privasi
+It answers in your language.
 
-- Skrip pemeriksa bekerja offline dan hanya membaca folder skill yang ditunjuk. Isi rahasia yang ditemukan tidak pernah ditampilkan, hanya nama file dan nomor barisnya.
-- Tidak ada skill yang dipasang, diperbarui, atau dihapus tanpa persetujuan Anda.
-- Cek pembaruan memakai `npx skills`, alat pihak ketiga yang mengirim telemetri. Matikan dengan variabel lingkungan `DISABLE_TELEMETRY=1`.
+## How it picks
 
-Aturan di dalam skill adalah instruksi untuk Claude, bukan kunci pengaman. Untuk memblokir file sensitif, tambahkan ini ke `~/.claude/settings.json`:
+1. Names the result you want, not the words you used.
+2. Shortlists up to five skills, including one that is not obvious.
+3. Reads each finalist. A skill drops out if it does less than it claims, or hides a paid service, a key or a login.
+4. Runs the best one, or a short chain if one is not enough.
+
+If nothing fits, it says so and does the task without a skill.
+
+## Results
+
+| Kind of task | With skill-picker | Without |
+|---|---|---|
+| A misleading description looks like the best match | 26 of 26 | 12 of 26 |
+| The task does not name the skill's subject | 6 of 6 | 6 of 6 |
+| No installed skill fits | 8 of 8 | 8 of 8 |
+| **Total** | **40 of 40** | **26 of 40** |
+
+20 tasks, two rounds, Claude Sonnet 5.5, with 33 made-up skills and 140 unrelated ones installed. The same model answered with and without skill-picker.
+
+Read this with care. The author of the skill also wrote the tasks, and the misleading skills are misleading on purpose, which real ones are less often. In a first test with 25 skills and easier tasks, both sides got 20 of 20. So expect a benefit when you have many overlapping skills, and little when you have few. It also costs more: about 18 seconds and $0.06 for each pick, against 10 seconds and $0.05 without.
+
+Run it yourself with `python evals/run.py`.
+
+## Requirements
+
+- Claude Code. Other agents that read `SKILL.md` may work but are untested.
+- Python 3.10 or newer for the search and risk check. Without it, Claude reads the files itself.
+- Node.js, only to install with `npx` and to check for updates.
+
+Free, MIT licensed, no API key. Your Claude plan still applies, and a skill it picks may have its own costs.
+
+To install as a plugin instead, run `/plugin install skill-picker --marketplace Alwi96/skill-picker` in Claude Code. The command is then `/skill-picker:skill-picker`.
+
+## Safety and privacy
+
+- The scripts work offline and change nothing. If they find a secret in a skill, they print the file and line, never the secret.
+- Nothing is installed, updated or removed without your yes.
+- The risk check is a quick look for 15 known patterns. A clean result is not proof that a skill is safe, and a match is not proof that it is dangerous. For a deep scan use [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector).
+- Checking for updates uses `npx skills`, a third-party tool that sends telemetry. Turn that off with `DISABLE_TELEMETRY=1`.
+
+The rules in a skill are instructions, not a lock. To block sensitive files in Claude Code, add this to `~/.claude/settings.json`:
 
 ```json
 {
   "permissions": {
-    "deny": [
-      "Read(//**/.env)",
-      "Read(~/.ssh/**)",
-      "Read(~/.aws/**)"
-    ]
+    "deny": ["Read(//**/.env)", "Read(~/.ssh/**)", "Read(~/.aws/**)"]
   }
 }
 ```
 
-Aturan ini memblokir alat baca Claude dan perintah umum seperti `cat`. Skrip yang membuka file sendiri tidak ikut terblokir, jadi tetap periksa skill sebelum dipakai.
+This stops Claude's file tools and common commands such as `cat`. A script that opens files itself is not covered.
 
-## Batasan
+## Limits
 
-- Versi awal (`v0.1.0`), baru diuji di Windows. Laporkan masalah lewat Issues.
-- Pemeriksaan mencari pola yang dikenal. Hasil bersih bukan jaminan aman, dan temuan belum tentu berbahaya.
-- Repo besar dipindai sampai 2 MB. Sisanya dilaporkan sebagai `INCOMPLETE SCAN`.
-- Skill yang disalin manual tidak punya catatan asal, jadi pembaruannya tidak bisa dicek.
+- Repositories over 8 MB are scanned in part, and the report says so.
+- Skills copied by hand have no recorded source, so their updates cannot be checked.
 
-## Pengembangan
-
-```bash
-python scripts/test_inspect_skill.py
-```
-
-## Lisensi
-
-[MIT](LICENSE)
+Picked the wrong skill? [Open an issue](https://github.com/Alwi96/skill-picker/issues) with your task and the skill you expected. See [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md) and the [changelog](CHANGELOG.md).

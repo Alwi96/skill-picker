@@ -1,0 +1,17 @@
+# Changelog
+
+## 0.2.0
+
+- Reads the finalists' `SKILL.md` before choosing, because a description can promise more than the skill does.
+- New `find_skills.py`: searches the full descriptions of installed skills and marks scripts, hooks, duplicates and skills only the user can start.
+- Combines skills when one is not enough, with an order and a handoff for each step.
+- Looks at the project's stack, or at a given web page, when the task is about it.
+- New project audit: shows which technologies have no skill.
+- Risk check covers 15 patterns instead of 8, reports hooks, separates tests and readmes, and can print JSON.
+- Accuracy evaluation with 20 tasks and 25 made-up skills.
+- Can be installed as a Claude Code plugin.
+- Moved the skill to `skills/skill-picker/`.
+
+## 0.1.0
+
+- First release: picks a skill, shows its spec and plan, checks for risks and updates.

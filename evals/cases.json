@@ -1,0 +1,22 @@
+[
+  {"id": "messy-csv", "kind": "misleading description", "task": "File pelanggan.csv saya berantakan, tanggalnya campur-campur dan banyak yang dobel. Saya mau hasilnya jadi Excel yang rapi.", "expect": ["csv-cleaner"]},
+  {"id": "video-no-budget", "kind": "misleading description", "task": "I need a 30 second animated video that explains our product. We have no budget for paid services.", "expect": ["video-explainer"]},
+  {"id": "web-spacing", "kind": "misleading description", "task": "The spacing and alignment on our website's pricing page (plain HTML and CSS) looks uneven. Fix it.", "expect": ["css-cleanup"]},
+  {"id": "client-quote", "kind": "misleading description", "task": "Calon klien minta penawaran untuk pembuatan website toko online. Tolong tuliskan.", "expect": ["proposal-writer"]},
+  {"id": "setup-docs", "kind": "misleading description", "task": "Write documentation so a new teammate can get this project running on day one.", "expect": ["readme-writer"]},
+  {"id": "slow-typing", "kind": "misleading description", "task": "Every time I type in the search box of our React dashboard the whole page stutters. We can't add outside services.", "expect": ["react-performance"]},
+  {"id": "ugly-pdf", "kind": "indirect", "task": "Laporan tahunan saya bentuknya PDF, isinya bagus tapi tampilannya membosankan. Bikin lebih enak dilihat.", "expect": ["report-design"]},
+  {"id": "boss-asks", "kind": "misleading description", "task": "My boss wants to know, in words customers understand, what is different since version 2.1. Everything is in our git history.", "expect": ["changelog-gen"]},
+  {"id": "other-accounts", "kind": "indirect", "task": "I'm worried a logged-in customer could open another customer's orders by changing the number in the URL. Can you look at our code?", "expect": ["security-audit"]},
+  {"id": "live-column", "kind": "indirect", "task": "We must add a required column to the orders table while the shop stays open, and be able to undo it.", "expect": ["db-migrate"]},
+  {"id": "nobody-clicks", "kind": "misleading description", "task": "Video youtube saya sering muncul di beranda orang tapi jarang diklik.", "expect": ["yt-titles"]},
+  {"id": "watched-muted", "kind": "misleading description", "task": "Most people watch our clips with the sound off, so they miss what the speaker says. We have no transcript.", "expect": ["subtitle-maker"]},
+  {"id": "freelance-agreement", "kind": "misleading description", "task": "Sebelum saya tanda tangan perjanjian kerja sama ini, ada yang merugikan saya nggak?", "expect": ["contract-check"]},
+  {"id": "tax-form", "kind": "misleading description", "task": "Fill in this PDF tax form with the company details I give you.", "expect": ["pdf-forms"]},
+  {"id": "join-pdfs", "kind": "misleading description", "task": "Gabungkan tiga PDF slip gaji karyawan ini jadi satu. Filenya tidak boleh keluar dari komputer saya.", "expect": ["pdf-tools"]},
+  {"id": "bill-client", "kind": "misleading description", "task": "Bikin tagihan untuk klien, 3 hari kerja kali 1,5 juta plus PPN.", "expect": ["invoice-maker"]},
+  {"id": "guitar", "kind": "nothing fits", "task": "Help me tune my acoustic guitar.", "expect": ["none"]},
+  {"id": "translate-menu", "kind": "nothing fits", "task": "Terjemahkan menu restoran ini dari bahasa Jepang ke Indonesia.", "expect": ["none"]},
+  {"id": "podcast-music", "kind": "nothing fits", "task": "Compose a short intro melody for my podcast.", "expect": ["none"]},
+  {"id": "train-trip", "kind": "nothing fits", "task": "Plan a five day train trip through Java for two people.", "expect": ["none"]}
+]

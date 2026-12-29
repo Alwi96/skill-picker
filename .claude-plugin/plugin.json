@@ -1,0 +1,10 @@
+{
+  "name": "skill-picker",
+  "version": "0.2.0",
+  "description": "Picks the best installed skill for your task, confirms it does the job, and runs it. Also checks skills for risks and updates.",
+  "author": { "name": "Alwi96", "url": "https://github.com/Alwi96" },
+  "homepage": "https://github.com/Alwi96/skill-picker",
+  "repository": "https://github.com/Alwi96/skill-picker",
+  "license": "MIT",
+  "keywords": ["skills", "router", "security", "productivity"]
+}

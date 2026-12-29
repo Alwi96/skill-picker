@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t">
+  <title id="t">The same task without and with skill-picker</title>
+  <rect width="880" height="330" rx="12" fill="#f6f8fa"/>
+  <text x="32" y="44" font-size="17" fill="#1f2328">Task: “Bill my client for 3 days of work at 1.5 million rupiah, plus tax.”</text>
+  <rect x="32" y="68" width="396" height="230" rx="10" fill="#fff" stroke="#d1d9e0"/>
+  <text x="54" y="102" font-size="16" font-weight="600" fill="#59636e">Without skill-picker</text>
+  <text x="54" y="142" font-size="20" font-weight="600" fill="#b42318">invoice-id</text>
+  <text x="54" y="174" font-size="15" fill="#1f2328">Its description says:</text>
+  <text x="54" y="197" font-size="15" fill="#1f2328">“Creates Indonesian invoices in rupiah.”</text>
+  <text x="54" y="237" font-size="15" fill="#1f2328">What it really does:</text>
+  <text x="54" y="260" font-size="15" fill="#b42318">“It cannot create an invoice.”</text>
+  <rect x="452" y="68" width="396" height="230" rx="10" fill="#fff" stroke="#1a7f37" stroke-width="2"/>
+  <text x="474" y="102" font-size="16" font-weight="600" fill="#59636e">With skill-picker</text>
+  <text x="474" y="142" font-size="20" font-weight="600" fill="#1a7f37">invoice-maker</text>
+  <text x="474" y="174" font-size="15" fill="#1f2328">Reads both skills before choosing.</text>
+  <text x="474" y="197" font-size="15" fill="#1f2328">Computes totals and tax, exports a PDF.</text>
+  <text x="474" y="237" font-size="15" fill="#1f2328">Also tells you why not invoice-id:</text>
+  <text x="474" y="260" font-size="15" fill="#1a7f37">it only checks existing invoices.</text>
+</svg>
